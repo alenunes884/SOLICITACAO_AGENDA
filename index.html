@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitação de Vaga na Agenda</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilo para usar a fonte Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para o modal de confirmação */
+        .modal-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        /* Preserva as quebras de linha na mensagem gerada */
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-lg mx-auto bg-white rounded-xl shadow-lg p-8 m-4">
+        
+        <!-- Cabeçalho do Formulário -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Solicitação de Vaga na Agenda</h1>
+            <p class="text-gray-500 mt-2">Preencha os campos abaixo para gerar a solicitação.</p>
+        </div>
+
+        <!-- Formulário de Solicitação -->
+        <form id="scheduleForm">
+            <div class="space-y-6">
+                <!-- Campo Região -->
+                <div>
+                    <label for="region" class="block text-sm font-medium text-gray-700 mb-1">Região</label>
+                    <input type="text" id="region" name="region" placeholder="Ex: Parque do Lageado" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200" required>
+                </div>
+
+                <!-- Campo Data Desejada -->
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Data Desejada</label>
+                    <input type="date" id="date" name="date" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200" required>
+                </div>
+
+                <!-- Campo Período -->
+                <div>
+                    <label for="period" class="block text-sm font-medium text-gray-700 mb-1">Período</label>
+                    <select id="period" name="period" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200" required>
+                        <option value="" disabled selected>Selecione um período</option>
+                        <option value="MANHA">Manhã</option>
+                        <option value="TARDE">Tarde</option>
+                        <option value="NOITE">Noite</option>
+                    </select>
+                </div>
+
+                <!-- Campo Motivo -->
+                <div>
+                    <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">Motivo</label>
+                    <input type="text" id="reason" name="reason" placeholder="Ex: Rompimento" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200" required>
+                </div>
+
+                <!-- Campo Nome do Solicitante -->
+                <div>
+                    <label for="requesterName" class="block text-sm font-medium text-gray-700 mb-1">Seu Nome</label>
+                    <input type="text" id="requesterName" name="requesterName" placeholder="Ex: Leonardo" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200" required>
+                </div>
+            </div>
+
+            <!-- Botão de Envio -->
+            <div class="mt-8">
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300 transform hover:scale-105">
+                    Gerar Solicitação
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div id="confirmationModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 modal-backdrop hidden opacity-0">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full text-center transform scale-95 transition-transform duration-300">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Solicitação Gerada!</h3>
+            <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                <pre id="generatedMessage" class="text-sm text-gray-600"></pre>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="copyButton" type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:text-sm">
+                    Copiar Mensagem
+                </button>
+                <button id="closeModal" type="button" class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const form = document.getElementById('scheduleForm');
+        const modal = document.getElementById('confirmationModal');
+        const closeModalButton = document.getElementById('closeModal');
+        const copyButton = document.getElementById('copyButton');
+        const generatedMessageElement = document.getElementById('generatedMessage');
+        const modalContent = modal.querySelector('.transform');
+
+        // Função para mostrar o modal
+        const showModal = () => {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+            }, 10);
+        };
+
+        // Função para esconder o modal
+        const hideModal = () => {
+            modal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                copyButton.innerText = 'Copiar Mensagem'; // Reseta o texto do botão
+            }, 300);
+        };
+
+        // Evento de envio do formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault(); // Impede o envio padrão do formulário
+            
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            // Formata a data para dd/mm/yyyy
+            const [year, month, day] = data.date.split('-');
+            const formattedDate = `${day}/${month}/${year}`;
+
+            // Cria a mensagem formatada
+            const message = `SOLICITAÇÃO DE VAGA NA AGENDA\n\n` +
+                            `* Região: ${data.region}\n` +
+                            `* Data desejada: ${formattedDate}\n` +
+                            `* Período: ${data.period}\n` +
+                            `* Motivo: ${data.reason}\n\n` +
+                            `#${data.requesterName}`;
+            
+            generatedMessageElement.innerText = message;
+            showModal();
+        });
+        
+        // Evento para copiar a mensagem
+        copyButton.addEventListener('click', () => {
+            const textToCopy = generatedMessageElement.innerText;
+            
+            // Cria um elemento de textarea temporário para copiar o texto
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                copyButton.innerText = 'Copiado!';
+            } catch (err) {
+                console.error('Falha ao copiar texto: ', err);
+                copyButton.innerText = 'Erro ao copiar';
+            }
+            document.body.removeChild(textArea);
+        });
+
+        // Evento para fechar o modal
+        closeModalButton.addEventListener('click', hideModal);
+        
+        // Fechar o modal clicando fora dele
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                hideModal();
+            }
+        });
+
+        // Preenche o campo de data com a data de hoje por padrão
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').setAttribute('min', today);
+            document.getElementById('date').value = today;
+        });
+    </script>
+</body>
+</html>
